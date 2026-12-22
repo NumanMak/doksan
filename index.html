@@ -428,7 +428,7 @@ $('bars').innerHTML=T.slice(1).map((t,i)=>`<i style="--c:${t.c};--h:${8+i*7}px" 
 let prev=performance.now();
 function loop(now){const real=Math.max(0,(now-prev)/1000),dt=Math.min(.05,real);prev=now;
   if(phase==='ask'){left-=Math.min(1,real);const n=Math.ceil(left);if(n!==tickS){tickS=n;clock();if(n<=5&&n>0)beep(n%2?520:440,.06)}if(left<=0)answer(null,'Süre doldu')}
-  if(shot){const land=KICK+FL[shot.k];shot.t+=dt*(shot.k==='dok'&&shot.t>KICK&&shot.t<land?.6:1);if(phase==='shot'&&shot.t>land+.8)reveal()}
+  if(shot){const land=KICK+FL[shot.k];shot.t+=Math.min(.5,real)*(shot.k==='dok'&&shot.t>KICK&&shot.t<land?.6:1);if(phase==='shot'&&shot.t>land+.8)reveal()}
   scene(now/1000,dt);requestAnimationFrame(loop)}
 layout();home();document.fonts?.load('8px Silkscreen').catch(()=>{});requestAnimationFrame(loop);
 }
