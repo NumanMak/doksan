@@ -202,7 +202,7 @@ const KITS=[['Doksan','#12203c','#4de3ff','#ff5d8f'],['Sarı-kırmızı','#b5152
 
 /* ---------- KAYIT ---------- */
 const $=i=>document.getElementById(i);
-let S={kit:0,mode:'n',mute:false,done:{},streak:0,last:null,n:0,sum:0,best:0};
+let S={kit:0,mode:'n',mute:false,done:{},streak:0,last:null,n:0,sum:0,best:0,seen:{}};
 try{S={...S,...JSON.parse(localStorage.getItem('doksan1')||'{}')}}catch{}
 if(!KITS[S.kit])S.kit=0;
 const save=()=>{try{localStorage.setItem('doksan1',JSON.stringify(S))}catch{}};
@@ -375,12 +375,13 @@ function home(){phase='home';shot=null;parts=[];show('home');
   $('stats').innerHTML=[[live?S.streak:0,'gün seri'],[S.n,'maç'],[S.n?Math.round(S.sum/S.n):0,'ortalama'],[S.best,'en iyi']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}
 // günün 7 sorusu: havuz bitmeden aynı soru dönmez
 function daily(pool){const a=shuf(pool,rng(S.mode==='z'?13:1)),s=(dayN()+3650)*7;return Array.from({length:7},(_,i)=>a[(s+i)%a.length])}
-function start(inf){au();const pool=Q.filter(q=>q.m===S.mode),qs=inf?shuf(pool,Math.random):daily(pool);
+function start(inf){au();const pool=Q.filter(q=>q.m===S.mode),qs=inf?shuf(pool,Math.random).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0)):daily(pool);
   M={inf,qs,i:0,log:[],key:key(),lbl:dayLbl(),day:dayN()};show('game');$('quit').textContent=inf?'Maçı bitir':'Çık';beep(880,.1);beep(880,.3,'square',.05,.15);ask()}
 function hud(){const L=M.log,cnt=L.length+(phase==='ask'?1:0),n=M.inf?Math.min(7,cnt):7,off=M.inf?Math.max(0,cnt-7):0;
   $('goals').textContent=L.filter(l=>l.p).length;$('score').textContent=total();$('pn').textContent=`Soru ${M.i+1}`+(M.inf?'':' / 7');
   $('pips').innerHTML=[...Array(n)].map((_,j)=>{const l=L[j+off];return`<i class="${!l&&j+off===M.i?'on':''}" ${l?`style="background:${T[tier(l.p)].c}"`:''}></i>`}).join('')}
-function ask(){shot=null;parts=[];phase='ask';left=tickS=25;const q=M.q=M.qs[M.i%M.qs.length];
+function ask(){shot=null;parts=[];phase='ask';left=tickS=25;const q=M.q=M.qs[M.i%M.qs.length];S.seen[q.id]=(S.seen[q.id]||0)+1;save(); // antrenmanda az görülen önce gelir
+ 
   $('q').textContent=q.q;$('sub').textContent=q.s;$('msg').textContent='';$('ans').value='';$('ans').className='';$('res').hidden=true;$('ask').hidden=false;hud();clock();$('ans').focus({preventScroll:true})}
 function clock(){const n=Math.ceil(left),t=$('time');t.className=n<=5?'low':'';if(!t.children.length)t.innerHTML='<i></i>'.repeat(25);[...t.children].forEach((e,i)=>e.className=i<n?'':'off')}
 function answer(o,why){const p=o?o.p:0,tr=tier(p);phase='shot';M.log.push({id:M.q.id,n:o?o.n:null,p});
