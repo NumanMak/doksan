@@ -46,7 +46,7 @@ h1,h2,h3,p{margin:0}
 .mode b{display:block;font:400 16px/1.5 var(--d)}
 .mode[aria-checked=true]{border-color:var(--gold);box-shadow:4px 5px 0 var(--rose)}
 .mode[aria-checked=true] b{color:var(--gold)}
-h3{font:400 16px/1.4 var(--d);color:var(--gold);margin-bottom:10px}
+h3,.h3{font:400 16px/1.4 var(--d);color:var(--gold);margin-bottom:10px}
 .kits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .kit{padding:7px 2px;background:#0a1426;border:2px solid var(--line);font:17px/1 var(--b);display:grid;justify-items:center;gap:5px}
 .kit[aria-checked=true]{border-color:var(--gold);background:#2a2008}
@@ -136,9 +136,9 @@ summary{cursor:pointer;color:var(--mute);font-size:19px;padding:6px 0}
     <button class="btn" id="inf">Sınırsız antrenman</button>
   </div>
   <div class="col">
-    <div class="panel"><h3>Formanı seç</h3><div class="kits" id="kits" role="radiogroup" aria-label="Forma"></div></div>
-    <div class="panel"><h3>Karnen</h3><div class="stats" id="stats"></div></div>
-    <div class="panel"><h3>Nasıl oynanır</h3><ul>
+    <div class="panel"><h2 class="h3">Formanı seç</h2><div class="kits" id="kits" role="radiogroup" aria-label="Forma"></div></div>
+    <div class="panel"><h2 class="h3">Karnen</h2><div class="stats" id="stats"></div></div>
+    <div class="panel"><h2 class="h3">Nasıl oynanır</h2><ul>
       <li>7 soru var, her biri için 25 saniyen var.</li>
       <li>Yanlış cevap ceza değil: süre bitene kadar tekrar dene.</li>
       <li>Ufak yazım hatalarını hakem görmezden gelir.</li>
