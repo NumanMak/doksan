@@ -374,8 +374,14 @@ function home(){phase='home';shot=null;parts=[];show('home');
   const live=S.last!==null&&S.last>=dayN()-1;
   $('stats').innerHTML=[[live?S.streak:0,'gün seri'],[S.n,'maç'],[S.n?Math.round(S.sum/S.n):0,'ortalama'],[S.best,'en iyi']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}
 // günün 7 sorusu: havuz bitmeden aynı soru dönmez
-function daily(pool){const a=shuf(pool,rng(S.mode==='z'?13:1)),s=(dayN()+3650)*7;return Array.from({length:7},(_,i)=>a[(s+i)%a.length])}
-function start(inf){au();const pool=Q.filter(q=>q.m===S.mode),qs=inf?shuf(pool,Math.random).sort((a,b)=>(S.seen[a.id]||0)-(S.seen[b.id]||0)):daily(pool);
+// iki tür: kulüp soruları (oynadığı/çalıştırdığı) ve diğerleri; maçta dönüşümlü gelirler
+const isK=q=>/(oynadığı|giydiği|çalıştırdığı) bir kulüp söyle$/.test(q.q);
+function mix(a,b){const o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o}
+function daily(pool){const r=rng(S.mode==='z'?13:1),d=dayN()+3650,al=(l,n)=>{const a=shuf(l,r);return Array.from({length:n},(_,i)=>a[(d*n+i)%a.length])};
+  return mix(al(pool.filter(isK),4),al(pool.filter(q=>!isK(q)),3))}
+function endless(pool){const a=shuf(pool,Math.random),c=q=>S.seen[q.id]||0; // az görülen önce
+  return[...new Set(a.map(c))].sort((x,y)=>x-y).flatMap(n=>{const l=a.filter(q=>c(q)===n);return mix(l.filter(isK),l.filter(q=>!isK(q)))})}
+function start(inf){au();const pool=Q.filter(q=>q.m===S.mode),qs=inf?endless(pool):daily(pool);
   M={inf,qs,i:0,log:[],key:key(),lbl:dayLbl(),day:dayN()};show('game');$('quit').textContent=inf?'Maçı bitir':'Çık';beep(880,.1);beep(880,.3,'square',.05,.15);ask()}
 function hud(){const L=M.log,cnt=L.length+(phase==='ask'?1:0),n=M.inf?Math.min(7,cnt):7,off=M.inf?Math.max(0,cnt-7):0;
   $('goals').textContent=L.filter(l=>l.p).length;$('score').textContent=total();$('pn').textContent=`Soru ${M.i+1}`+(M.inf?'':' / 7');
